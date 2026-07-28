@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Preparation Agent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="app" class="app-container">
+
+    <!-- ===== Welcome Screen ===== -->
+    <div id="welcome-screen" class="screen">
+        <div class="welcome-content">
+            <div class="welcome-badge">&#x1F3AF; AI-POWERED</div>
+            <h1 class="welcome-title">Interview Preparation Agent</h1>
+            <p class="welcome-subtitle">Your personal AI mock interview coach. Practice with real questions, get instant feedback, and ace your next interview.</p>
+            <button class="btn btn-primary btn-large" onclick="showSetup()">
+                <span>Start Your Practice</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <div class="welcome-features">
+                <div class="feature-item">
+                    <span class="feature-icon">&#x1F4DD;</span>
+                    <span>Real Interview Questions</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">&#x1F916;</span>
+                    <span>AI-Powered Evaluation</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">&#x1F4CA;</span>
+                    <span>Detailed Performance Insights</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Setup Screen ===== -->
+    <div id="setup-screen" class="screen" style="display: none;">
+        <div class="setup-container">
+            <div class="setup-header">
+                <h2>Interview Setup</h2>
+                <p>Configure your practice session</p>
+            </div>
+            <div class="setup-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="candidate-name">Your Name</label>
+                        <input type="text" id="candidate-name" class="form-input" placeholder="Enter your name" value="Candidate">
+                    </div>
+                    <div class="form-group">
+                        <label for="job-role">Job Role</label>
+                        <input type="text" id="job-role" class="form-input" placeholder="e.g. Software Engineer" value="Software Engineer">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="custom-topics">Custom Topics <span class="optional">(optional)</span></label>
+                    <input type="text" id="custom-topics" class="form-input" placeholder="e.g. Python, System Design, Leadership">
+                    <span class="input-hint">Comma-separated topics you want to focus on</span>
+                </div>
+                <div class="form-group">
+                    <label>Interview Categories</label>
+                    <div id="category-grid" class="category-grid"></div>
+                </div>
+                <div id="language-section" class="form-group" style="display: none;">
+                    <label>Programming Languages</label>
+                    <div id="language-grid" class="language-grid"></div>
+                </div>
+                <button class="btn btn-primary btn-large btn-full" onclick="startInterview()">
+                    <span>Begin Interview</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Interview Screen ===== -->
+    <div id="interview-screen" class="screen" style="display: none;">
+        <div class="interview-topbar">
+            <div class="topbar-left">
+                <span class="topbar-icon">&#x1F3AF;</span>
+                <span class="topbar-title">AI Interview</span>
+            </div>
+            <div class="topbar-center">
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-bar-fill"></div>
+                </div>
+                <span id="progress-text" class="progress-text">0/0</span>
+            </div>
+            <div class="topbar-right">
+                <button class="btn-icon" onclick="endInterviewEarly()" title="End Interview">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                </button>
+            </div>
+        </div>
+        <div id="chat-area" class="chat-area"></div>
+        <div id="input-area" class="input-area" style="display: none;">
+            <div class="input-wrapper">
+                <textarea id="answer-input" class="answer-input" rows="2" placeholder="Type your answer here..." disabled></textarea>
+                <button id="send-btn" class="btn-send" onclick="submitAnswer()" disabled>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </div>
+            <div class="input-hints">
+                <span>Press <kbd>Enter</kbd> to send</span>
+                <span>Press <kbd>Shift+Enter</kbd> for new line</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Summary Screen ===== -->
+    <div id="summary-screen" class="screen" style="display: none;">
+        <div class="summary-container">
+            <div class="summary-header">
+                <div class="summary-badge">&#x1F389;</div>
+                <h2>Interview Complete!</h2>
+                <p>Here's your performance summary</p>
+            </div>
+            <div id="overall-score-card" class="score-card"></div>
+            <div id="category-scores" class="category-scores"></div>
+            <div id="ai-feedback" class="feedback-card"></div>
+            <div class="summary-actions">
+                <button class="btn btn-primary" onclick="restartInterview()">
+                    <span>Practice Again</span>
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='/'">
+                    <span>Back to Home</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- JSON data containers (avoids JS linter errors with Jinja2) -->
+<script id="initial-categories" type="application/json">{{ categories_json|safe }}</script>
+<script id="initial-languages" type="application/json">{{ languages_json|safe }}</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
